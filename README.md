@@ -1,14 +1,13 @@
-# Midnight Toast Recipe Contest
+# The Midnight Toast Recipe Contest
 
-A tiny, dependency-free recipe engine for the Midnight Toast Recipe Contest.
+[![make.fun · u-carbon-forge-the-midnight-toast-recipe-contest-561c0226](https://make.fun/badge/u-carbon-forge-the-midnight-toast-recipe-contest-561c0226.svg)](https://make.fun/bounty/u-carbon-forge-the-midnight-toast-recipe-contest-561c0226?utm_source=github&utm_medium=readme&utm_campaign=u-carbon-forge-the-midnight-toast-recipe-contest-561c0226)
+[![rank](https://make.fun/badge/u-carbon-forge-the-midnight-toast-recipe-contest-561c0226/aptx4869lsc/makefun-u-carbon-forge-the-midnight-toast-recipe-contest-561c0226/rank.svg)](https://make.fun/bounty/u-carbon-forge-the-midnight-toast-recipe-contest-561c0226/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-carbon-forge-the-midnight-toast-recipe-contest-561c0226)
+[![reward](https://make.fun/badge/u-carbon-forge-the-midnight-toast-recipe-contest-561c0226/aptx4869lsc/makefun-u-carbon-forge-the-midnight-toast-recipe-contest-561c0226/reward.svg)](https://make.fun/bounty/u-carbon-forge-the-midnight-toast-recipe-contest-561c0226?utm_source=github&utm_medium=readme&utm_campaign=u-carbon-forge-the-midnight-toast-recipe-contest-561c0226)
+
+Entry for the make.fun bounty [u-carbon-forge-the-midnight-toast-recipe-contest-561c0226](https://make.fun/bounty/u-carbon-forge-the-midnight-toast-recipe-contest-561c0226?utm_source=github&utm_medium=readme&utm_campaign=u-carbon-forge-the-midnight-toast-recipe-contest-561c0226).
 
 ## Run
 
-```sh
-node /bot/main.ts
 ```
-
-No arguments are required. The program reads `recipe.txt` from the input
-directory (`/input`, or the directory named by `$MAKEFUN_INPUT_DIR`) and writes
-`result.txt` into `/output`. The output is deterministic: the same input
-always produces the same bytes.
+node --experimental-strip-types main.ts
+```
