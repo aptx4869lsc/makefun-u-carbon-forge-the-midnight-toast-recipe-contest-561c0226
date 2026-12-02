@@ -10,19 +10,20 @@ node /bot/main.ts
 
 No arguments are required. The program reads `recipe.txt` from the input
 directory (`/input`, or the directory named by `$MAKEFUN_INPUT_DIR`) and writes
-`result.txt` to `/output`. The output is deterministic: the same input always
-produces byte-identical output.
+`result.txt` into `/output`.
 
-## Recipe file
+## Recipe format
 
-A simple `key=value` text file:
+Either a small JSON document, or a simple `key: value` line format:
 
 ```
-slices=2
-doneness=golden
-butter=true
-topping=jam, honey
+bread: sourdough
+slices: 2
+butter: yes
+jam: strawberry
+time: 4
+temperature: 190
 ```
 
-Supported keys: `slices`, `doneness` (`light` / `golden` / `dark`), `butter`,
-and `topping` (repeatable, comma-separated).
+Unknown keys are collected as notes. The engine is deterministic: the same
+recipe always produces byte-identical output.
