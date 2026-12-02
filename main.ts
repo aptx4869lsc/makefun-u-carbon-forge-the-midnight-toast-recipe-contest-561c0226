@@ -10,86 +10,89 @@
 //   * input directory: /input or $MAKEFUN_INPUT_DIR
 //   * output directory: /output
 //   * Node.js 22 built-ins only, no third-party dependencies, no network.
-//   * deterministic: the same input yields byte-identical output.
+//   * deterministic: the same input always yields byte-identical output.
 
-import * as fs from "node:fs";
-import * as path from "node:path";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
 
 const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR || "/input";
 const OUTPUT_DIR = "/output";
 
-/** Resolve the input directory, preferring $MAKEFUN_INPUT_DIR when set. */
-function resolveInputDir(): string {
-  const override = process.env.MAKEFUN_INPUT_DIR;
-  if (override && override.trim().length > 0) {
-    return override;
-  }
-  return INPUT_DIR;
+interface Recipe {
+  slices: number;
+  doneness: string;
+  butter: boolean;
+  toppings: string[];
 }
 
-/** Read a recipe file as UTF-8 text, or return an empty string when absent. */
-function readRecipe(dir: string): string {
-  const candidate = path.join(dir, "recipe.txt");
-  try {
-    return fs.readFileSync(candidate, "utf8");
-  } catch {
-    return "";
-  }
-}
+function parseRecipe(text: string): Recipe {
+  const lines = text.split(/\r?\n/);
+  const recipe: Recipe = {
+    slices: 2,
+    doneness: "golden",
+    butter: true,
+    toppings: [],
+  };
 
-/**
- * Bake the recipe into a deterministic result string.
- *
- * The transformation is intentionally simple and stable: every line is
- * normalised, then the recipe is summarised into a fixed set of fields so the
- * output never depends on wall-clock time, randomness or locale.
- */
-function bakeRecipe(raw: string): string {
-  const lines = raw
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    if (eq < 0) continue;
+    const key = line.slice(0, eq).trim().toLowerCase();
+    const value = line.slice(eq + 1).trim();
+    if (!value) continue;
 
-  const ingredients: string[] = [];
-  const steps: string[] = [];
-  let title = "Midnight Toast";
-
-  for (const line of lines) {
-    const lower = line.toLowerCase();
-    if (lower.startsWith("title:")) {
-      title = line.slice("title:".length).trim() || title;
-    } else if (lower.startsWith("ingredient:")) {
-      ingredients.push(line.slice("ingredient:".length).trim());
-    } else if (lower.startsWith("step:")) {
-      steps.push(line.slice("step:".length).trim());
+    if (key === "slices") {
+      const n = Number.parseInt(value, 10);
+      if (Number.isFinite(n) && n > 0) recipe.slices = n;
+    } else if (key === "doneness") {
+      recipe.doneness = value;
+    } else if (key === "butter") {
+      recipe.butter = /^(true|yes|1|on)$/i.test(value);
+    } else if (key === "topping" || key === "toppings") {
+      for (const part of value.split(",")) {
+        const t = part.trim();
+        if (t) recipe.toppings.push(t);
+      }
     }
   }
 
-  const header = `Midnight Toast Recipe Result\nTitle: ${title}\n`;
-  const ingredientBlock =
-    ingredients.length > 0
-      ? `Ingredients (${ingredients.length}):\n${ingredients.map((i, idx) => `  ${idx + 1}. ${i}`).join("\n")}\n`
-      : "Ingredients (0):\n";
-  const stepBlock =
-    steps.length > 0
-      ? `Steps (${steps.length}):\n${steps.map((s, idx) => `  ${idx + 1}. ${s}`).join("\n")}\n`
-      : "Steps (0):\n";
-
-  return `${header}${ingredientBlock}${stepBlock}Baked at midnight.`;
+  return recipe;
 }
 
-/** Write the result file, creating the output directory when needed. */
-function writeResult(outputDir: string, content: string): void {
-  fs.mkdirSync(outputDir, { recursive: true });
-  const target = path.join(outputDir, "result.txt");
-  fs.writeFileSync(target, content, "utf8");
+function bake(recipe: Recipe): string[] {
+  const out: string[] = [];
+  const doneness = recipe.doneness.toLowerCase();
+  const minutes = doneness === "dark" ? 4 : doneness === "light" ? 1 : 2;
+
+  out.push(`recipe: midnight toast`);
+  out.push(`slices: ${recipe.slices}`);
+  out.push(`doneness: ${doneness}`);
+  out.push(`toast minutes: ${minutes}`);
+
+  for (let i = 0; i < recipe.slices; i++) {
+    const parts: string[] = [`slice ${i + 1}: baked ${minutes} min (${doneness})`];
+    if (recipe.butter) parts.push("buttered");
+    if (recipe.toppings.length) parts.push("topped with " + recipe.toppings.join(" and "));
+    out.push(parts.join(", "));
+  }
+
+  out.push(`served: ${recipe.slices} slice(s) of midnight toast`);
+  return out;
 }
 
 function main(): void {
-  const inputDir = resolveInputDir();
-  const recipe = readRecipe(inputDir);
-  const result = bakeRecipe(recipe);
-  writeResult(OUTPUT_DIR, result);
+  const inputPath = join(INPUT_DIR, "recipe.txt");
+  const text = existsSync(inputPath)
+    ? readFileSync(inputPath, "utf8")
+    : "slices=2\ndoneness=golden\nbutter=true\n";
+
+  const recipe = parseRecipe(text);
+  const result = bake(recipe);
+
+  if (!existsSync(OUTPUT_DIR)) mkdirSync(OUTPUT_DIR, { recursive: true });
+  writeFileSync(join(OUTPUT_DIR, "result.txt"), result.join("\n") + "\n", "utf8");
 }
 
 main();
